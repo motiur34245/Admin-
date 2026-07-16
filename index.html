@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Safe Bd - অ্যাডমিন প্যানেল</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3f37c9;
+      --primary-light: #818cf8;
+      --bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --gray: #6b7280;
+      --shadow: 0 4px 20px rgba(0,0,0,0.06);
+      --radius: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --sidebar-bg: #1a1a2e;
+      --sidebar-text: #e0e0e0;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f1f5f9;
+      --gray: #94a3b8;
+      --shadow: 0 4px 20px rgba(0,0,0,0.3);
+      --sidebar-bg: #0a0a1a;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: var(--transition);
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .app-header .logo { font-size: 22px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .app-header .logo span { color: var(--primary-light); }
+    .app-header .logo i { font-size: 24px; color: var(--primary-light); }
+    .app-header .header-actions { display: flex; gap: 14px; align-items: center; }
+    .app-header .header-actions button {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .app-header .header-actions button:hover { background: rgba(255,255,255,0.15); }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px;
+      height: 100%;
+      background: var(--sidebar-bg);
+      padding: 20px;
+      z-index: 200;
+      transition: var(--transition);
+      overflow-y: auto;
+      box-shadow: 4px 0 30px rgba(0,0,0,0.2);
+    }
+    .sidebar.open { left: 0; }
+    .sidebar .close-sidebar { color: #fff; font-size: 24px; cursor: pointer; float: right; transition: var(--transition); }
+    .sidebar .close-sidebar:hover { transform: rotate(90deg); }
+    .sidebar .brand { color: #fff; font-size: 22px; font-weight: 800; padding: 10px 0 25px; }
+    .sidebar .brand span { color: var(--primary-light); }
+    .sidebar .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      color: var(--sidebar-text);
+      border-radius: 12px;
+      transition: var(--transition);
+      margin-bottom: 4px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .sidebar .nav-item:hover, .sidebar .nav-item.active { background: rgba(255,255,255,0.08); color: #fff; }
+    .sidebar .nav-item i { width: 24px; font-size: 18px; }
+
+    .main { padding: 16px 16px 80px; max-width: 1200px; margin: 0 auto; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: var(--transition);
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-card .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      font-size: 20px;
+      color: #fff;
+    }
+    .stat-card .stat-icon.blue { background: linear-gradient(135deg, #4361ee, #3f37c9); }
+    .stat-card .stat-icon.green { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .stat-card .stat-icon.gold { background: linear-gradient(135deg, #b8860b, #9c6f00); }
+    .stat-card .stat-icon.red { background: linear-gradient(135deg, #e63946, #d00000); }
+    .stat-card h3 { font-size: 24px; font-weight: 800; }
+    .stat-card p { font-size: 13px; color: var(--gray); margin-top: 2px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-header h2 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-header h2 i { color: var(--primary); }
+    .badge-count { background: var(--primary); color: #fff; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; color: var(--gray); }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(67,97,238,0.08); }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,97,238,0.3); }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,197,94,0.3); }
+    .btn-danger { background: linear-gradient(135deg, #e63946, #d00000); color: #fff; }
+    .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(230,57,70,0.3); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-warning:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.3); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+    .btn-block { width: 100%; justify-content: center; }
+
+    .image-url-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .image-url-group input { flex: 1; }
+    .image-url-group .btn-remove-img {
+      background: #e63946;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .image-url-group .btn-remove-img:hover { background: #d00000; }
+    .btn-add-image {
+      background: #22c55e;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .btn-add-image:hover { background: #16a34a; }
+
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    th { font-weight: 700; color: var(--gray); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .image-grid { display: flex; gap: 4px; flex-wrap: wrap; }
+    .image-grid img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
+
+    .edit-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .edit-modal-content {
+      background: var(--card-bg);
+      width: 100%;
+      max-height: 95vh;
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px 30px;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .edit-modal .close-edit { float: right; font-size: 28px; cursor: pointer; color: var(--gray); transition: var(--transition); }
+    .edit-modal .close-edit:hover { color: var(--primary); transform: rotate(90deg); }
+    .edit-modal .edit-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .edit-modal .edit-title i { color: var(--primary); }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; z-index: 150; }
+    .overlay.show { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 12px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+      z-index: 100;
+      border-top: 1px solid rgba(0,0,0,0.04);
+    }
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      color: var(--gray);
+      cursor: pointer;
+      transition: var(--transition);
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+    .bottom-nav .nav-item i { font-size: 20px; margin-bottom: 2px; }
+    .bottom-nav .nav-item.active { color: var(--primary); font-weight: 600; }
+
+    .theme-toggle {
+      position: fixed;
+      bottom: 80px;
+      right: 16px;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 2px solid var(--primary);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 99;
+      transition: var(--transition);
+    }
+    .theme-toggle:hover { transform: scale(1.1) rotate(20deg); background: var(--primary); color: #fff; }
+
+    .loading-spinner { display: flex; justify-content: center; align-items: center; padding: 40px; gap: 12px; color: var(--gray); }
+    .loading-spinner i { font-size: 28px; animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      th, td { padding: 8px 6px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="close-sidebar" onclick="closeSidebar()"><i class="fas fa-times"></i></div>
+  <div class="brand">Safe<span>Bd</span> <span style="font-size:12px;color:#94a3b8;font-weight:400;">অ্যাডমিন</span></div>
+  <button class="nav-item active" onclick="navigateTo('dashboard')"><i class="fas fa-home"></i> ড্যাশবোর্ড</button>
+  <button class="nav-item" onclick="navigateTo('products')"><i class="fas fa-box"></i> প্রোডাক্ট</button>
+  <button class="nav-item" onclick="navigateTo('orders')"><i class="fas fa-shopping-cart"></i> অর্ডার</button>
+  <button class="nav-item" onclick="navigateTo('customers')"><i class="fas fa-users"></i> কাস্টমার</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<header class="app-header">
+  <div class="logo" onclick="openSidebar()">
+    <i class="fas fa-bars"></i>
+    <span>Safe<span>Bd</span></span>
+  </div>
+  <div class="header-actions">
+    <button onclick="location.reload()"><i class="fas fa-sync"></i> রিফ্রেশ</button>
+    <button id="themeToggle"><i class="fas fa-moon"></i></button>
+  </div>
+</header>
+
+<div class="main" id="mainContent">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-box"></i></div><h3 id="totalProducts">0</h3><p>মোট প্রোডাক্ট</p></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-shopping-cart"></i></div><h3 id="totalOrders">0</h3><p>মোট অর্ডার</p></div>
+    <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-calendar-day"></i></div><h3 id="todayOrders">0</h3><p>আজকের অর্ডার</p></div>
+    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-users"></i></div><h3 id="totalCustomers">0</h3><p>কাস্টমার</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2><i class="fas fa-plus-circle"></i> নতুন পণ্য যোগ</h2></div>
+    <form id="addProductForm">
+      <div class="form-row">
+        <div class="form-group"><label>পণ্যের নাম *</label><input type="text" id="prodName" required></div>
+        <div class="form-group"><label>মূল দাম (৳) *</label><input type="number" id="prodPrice" required min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ডিসকাউন্ট (%)</label><input type="number" id="prodDiscount" value="0" min="0" max="90"></div>
+        <div class="form-group"><label>মেইন ছবি (URL) *</label><input type="url" id="prodImage" required placeholder="https://example.com/image.jpg"></div>
+      </div>
+      <div class="form-group">
+        <label>অতিরিক্ত ছবি (URL)</label>
+        <div id="extraImagesContainer">
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="extra-image-input" placeholder="https://example.com/extra-1.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="extra-image-input" placeholder="https://example.com/extra-2.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="extra-image-input" placeholder="https://example.com/extra-3.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="extra-image-input" placeholder="https://example.com/extra-4.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="extra-image-input" placeholder="https://example.com/extra-5.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add-image" onclick="addExtraImageField()">+ আরও ছবি যোগ করুন</button>
+      </div>
+      <div class="form-group">
+        <label>বিবরণ *</label>
+        <textarea id="prodDescription" rows="4" required placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-plus"></i> পণ্য যোগ করুন</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2><i class="fas fa-list"></i> সকল প্রোডাক্ট <span class="badge-count" id="productCount">0</span></h2>
+    </div>
+    <div class="table-responsive" id="productsTable"><div class="loading-spinner"><i class="fas fa-spinner"></i> লোড হচ্ছে...</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2><i class="fas fa-shopping-cart"></i> সকল অর্ডার <span class="badge-count" id="orderCount">0</span></h2>
+    </div>
+    <div class="table-responsive" id="ordersTable"><div class="loading-spinner"><i class="fas fa-spinner"></i> লোড হচ্ছে...</div></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="navigateTo('dashboard')"><i class="fas fa-home"></i> ড্যাশ</button>
+  <button class="nav-item" onclick="navigateTo('products')"><i class="fas fa-box"></i> প্রোডাক্ট</button>
+  <button class="nav-item" onclick="navigateTo('orders')"><i class="fas fa-shopping-cart"></i> অর্ডার</button>
+  <button class="nav-item" onclick="navigateTo('add')"><i class="fas fa-plus-circle"></i> যোগ</button>
+  <button class="nav-item" onclick="openSidebar()"><i class="fas fa-bars"></i> মেনু</button>
+</nav>
+
+<button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+
+<!-- ===== EDIT MODAL ===== -->
+<div class="edit-modal" id="editModal">
+  <div class="edit-modal-content">
+    <span class="close-edit" onclick="closeEditModal()">&times;</span>
+    <div class="edit-title"><i class="fas fa-edit"></i> পণ্য সম্পাদনা</div>
+    <form id="editForm">
+      <input type="hidden" id="editDocId">
+      <div class="form-row">
+        <div class="form-group"><label>পণ্যের নাম *</label><input type="text" id="editName" required></div>
+        <div class="form-group"><label>মূল দাম (৳) *</label><input type="number" id="editPrice" required min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ডিসকাউন্ট (%)</label><input type="number" id="editDiscount" min="0" max="90"></div>
+        <div class="form-group"><label>মেইন ছবি (URL)</label><input type="url" id="editImage" placeholder="https://example.com/image.jpg"></div>
+      </div>
+      <div class="form-group">
+        <label>অতিরিক্ত ছবি (URL)</label>
+        <div id="editExtraImagesContainer">
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-1.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-2.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-3.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-4.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+          </div>
+          <div class="image-url-group" style="margin-bottom:8px;">
+            <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-5.jpg">
+            <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add-image" onclick="addEditExtraImageField()">+ আরও ছবি যোগ করুন</button>
+      </div>
+      <div class="form-group">
+        <label>বিবরণ</label>
+        <textarea id="editDescription" rows="4"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> আপডেট করুন</button>
+        <button type="button" class="btn btn-danger" onclick="closeEditModal()"><i class="fas fa-times"></i> বাতিল</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { 
+  getFirestore, 
+  collection, 
+  addDoc, 
+  deleteDoc, 
+  updateDoc,
+  doc, 
+  onSnapshot, 
+  query, 
+  orderBy, 
+  serverTimestamp 
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCa3qjuHUkFJwOEv1Cbp-E0AIkihCW4zKY",
+  authDomain: "sunnah-book-corner.firebaseapp.com",
+  projectId: "sunnah-book-corner",
+  storageBucket: "sunnah-book-corner.firebasestorage.app",
+  messagingSenderId: "728093683205",
+  appId: "1:728093683205:web:198063ce6b85f07adeb66c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let products = [];
+let orders = [];
+let editingId = null;
+
+// ===== THEME =====
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+
+// ===== SIDEBAR =====
+window.openSidebar = function() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+};
+window.closeSidebar = function() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+};
+
+// ===== NAVIGATION =====
+window.navigateTo = function(page) {
+  closeSidebar();
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
+  const btns = document.querySelectorAll('.bottom-nav .nav-item');
+  if (page === 'dashboard') btns[0].classList.add('active');
+  else if (page === 'products') btns[1].classList.add('active');
+  else if (page === 'orders') btns[2].classList.add('active');
+  else if (page === 'add') btns[3].classList.add('active');
+  if (page === 'add') document.querySelector('.card:has(form)').scrollIntoView({behavior:'smooth'});
+};
+
+// ===== EXTRA IMAGE FUNCTIONS =====
+window.addExtraImageField = function() {
+  const container = document.getElementById('extraImagesContainer');
+  const div = document.createElement('div');
+  div.className = 'image-url-group';
+  div.style.marginBottom = '8px';
+  div.innerHTML = `
+    <input type="url" class="extra-image-input" placeholder="https://example.com/extra-image.jpg">
+    <button type="button" class="btn-remove-img" onclick="removeExtraImage(this)">✕</button>
+  `;
+  container.appendChild(div);
+};
+window.removeExtraImage = function(btn) {
+  const row = btn.parentElement;
+  if (document.querySelectorAll('.image-url-group').length > 1) row.remove();
+  else alert('কমপক্ষে একটি ফিল্ড থাকতে হবে!');
+};
+
+window.addEditExtraImageField = function() {
+  const container = document.getElementById('editExtraImagesContainer');
+  const div = document.createElement('div');
+  div.className = 'image-url-group';
+  div.style.marginBottom = '8px';
+  div.innerHTML = `
+    <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-image.jpg">
+    <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+  `;
+  container.appendChild(div);
+};
+window.removeEditExtraImage = function(btn) {
+  const row = btn.parentElement;
+  if (document.querySelectorAll('#editExtraImagesContainer .image-url-group').length > 1) row.remove();
+  else alert('কমপক্ষে একটি ফিল্ড থাকতে হবে!');
+};
+
+// ===== RENDER =====
+function render() {
+  document.getElementById('totalProducts').textContent = products.length;
+  document.getElementById('totalOrders').textContent = orders.length;
+  document.getElementById('productCount').textContent = products.length;
+  document.getElementById('orderCount').textContent = orders.length;
+
+  const today = new Date().toDateString();
+  const todayOrders = orders.filter(o => o.date && new Date(o.date).toDateString() === today);
+  document.getElementById('todayOrders').textContent = todayOrders.length;
+  document.getElementById('totalCustomers').textContent = new Set(orders.map(o => o.phone)).size;
+
+  renderProducts();
+  renderOrders();
+}
+
+function renderProducts() {
+  const container = document.getElementById('productsTable');
+  if (!products.length) {
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--gray);">
+      <i class="fas fa-box-open" style="font-size:40px;display:block;margin-bottom:10px;"></i>কোনো প্রোডাক্ট নেই</div>`;
+    return;
+  }
+  let html = `<table><tr><th>ছবি</th><th>নাম</th><th>দাম</th><th>ছাড়</th><th>অ্যাকশন</th></tr>`;
+  products.forEach(p => {
+    let imgHtml = p.image ? `<img src="${p.image}" width="40" height="40" style="object-fit:cover;border-radius:6px;">` : '-';
+    if (p.images && p.images.length) {
+      imgHtml = `<div class="image-grid">${p.images.slice(0,3).map(img => `<img src="${img}">`).join('')}</div>`;
+    }
+    html += `<tr>
+      <td>${imgHtml}</td>
+      <td><strong>${p.name || 'নাম নেই'}</strong></td>
+      <td>৳ ${p.price || 0}</td>
+      <td>${p.discount || 0}%</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-primary btn-xs" onclick="openEditModal('${p.docId}')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-success btn-xs" onclick="copyProduct('${p.docId}')"><i class="fas fa-copy"></i></button>
+          <button class="btn btn-danger btn-xs" onclick="deleteProduct('${p.docId}')"><i class="fas fa-trash"></i></button>
+          <button class="btn btn-warning btn-xs" onclick="getLandingLink('${p.docId}')"><i class="fas fa-link"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  html += `</table>`;
+  container.innerHTML = html;
+}
+
+function renderOrders() {
+  const container = document.getElementById('ordersTable');
+  if (!orders.length) {
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--gray);">
+      <i class="fas fa-shopping-cart" style="font-size:40px;display:block;margin-bottom:10px;"></i>কোনো অর্ডার নেই</div>`;
+    return;
+  }
+  let html = `<table><tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>পরিমাণ</th><th>মোট</th><th>ঠিকানা</th><th>অ্যাকশন</th></tr>`;
+  orders.forEach(o => {
+    html += `<tr>
+      <td>${o.date || '-'}</td>
+      <td>${o.name || '-'}</td>
+      <td>${o.phone || '-'}</td>
+      <td>${o.productName || '-'}</td>
+      <td>${o.qty || 1}</td>
+      <td>৳ ${o.total || o.price || 0}</td>
+      <td style="max-width:120px;word-break:break-word;">${o.address || '-'}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-danger btn-xs" onclick="deleteOrder('${o.docId}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  html += `</table>`;
+  container.innerHTML = html;
+}
+
+// ===== REALTIME =====
+function setupRealtime() {
+  const pQuery = query(collection(db, "products"), orderBy("createdAt", "desc"));
+  onSnapshot(pQuery, snapshot => {
+    products = [];
+    snapshot.forEach(d => products.push({ docId: d.id, ...d.data() }));
+    render();
+  }, error => {
+    document.getElementById('productsTable').innerHTML = `<div style="text-align:center;padding:30px;color:red;">❌ ${error.message}</div>`;
+  });
+
+  const oQuery = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+  onSnapshot(oQuery, snapshot => {
+    orders = [];
+    snapshot.forEach(d => orders.push({ docId: d.id, ...d.data() }));
+    render();
+  }, error => {
+    document.getElementById('ordersTable').innerHTML = `<div style="text-align:center;padding:30px;color:red;">❌ ${error.message}</div>`;
+  });
+}
+
+// ===== ADD PRODUCT =====
+document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const extraInputs = document.querySelectorAll('.extra-image-input');
+  const imagesArray = [];
+  extraInputs.forEach(inp => { const val = inp.value.trim(); if (val) imagesArray.push(val); });
+
+  const data = {
+    id: Date.now(),
+    name: document.getElementById('prodName').value.trim(),
+    price: Number(document.getElementById('prodPrice').value),
+    discount: Number(document.getElementById('prodDiscount').value),
+    image: document.getElementById('prodImage').value.trim(),
+    images: imagesArray.length ? imagesArray : null,
+    description: document.getElementById('prodDescription').value.trim(),
+    createdAt: serverTimestamp()
+  };
+  try {
+    await addDoc(collection(db, "products"), data);
+    alert('✅ পণ্য যোগ হয়েছে!');
+    e.target.reset();
+    document.querySelectorAll('.extra-image-input').forEach(inp => inp.value = '');
+  } catch (err) { alert('❌ ' + err.message); }
+});
+
+// ===== EDIT MODAL =====
+window.openEditModal = function(docId) {
+  const p = products.find(x => x.docId === docId);
+  if (!p) return;
+  editingId = docId;
+  document.getElementById('editDocId').value = docId;
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editPrice').value = p.price || '';
+  document.getElementById('editDiscount').value = p.discount || 0;
+  document.getElementById('editImage').value = p.image || '';
+  document.getElementById('editDescription').value = p.description || '';
+  
+  // Fill extra images
+  const container = document.getElementById('editExtraImagesContainer');
+  container.innerHTML = '';
+  const extraImages = p.images || [];
+  if (extraImages.length) {
+    extraImages.forEach((img, idx) => {
+      const div = document.createElement('div');
+      div.className = 'image-url-group';
+      div.style.marginBottom = '8px';
+      div.innerHTML = `
+        <input type="url" class="edit-extra-image" value="${img}" placeholder="https://example.com/extra.jpg">
+        <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+      `;
+      container.appendChild(div);
+    });
+  } else {
+    // Add 5 empty fields
+    for (let i = 0; i < 5; i++) {
+      const div = document.createElement('div');
+      div.className = 'image-url-group';
+      div.style.marginBottom = '8px';
+      div.innerHTML = `
+        <input type="url" class="edit-extra-image" placeholder="https://example.com/extra-${i+1}.jpg">
+        <button type="button" class="btn-remove-img" onclick="removeEditExtraImage(this)">✕</button>
+      `;
+      container.appendChild(div);
+    }
+  }
+  document.getElementById('editModal').style.display = 'flex';
+};
+
+window.closeEditModal = function() {
+  document.getElementById('editModal').style.display = 'none';
+  editingId = null;
+};
+
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!editingId) return;
+  const extraInputs = document.querySelectorAll('.edit-extra-image');
+  const imagesArray = [];
+  extraInputs.forEach(inp => { const val = inp.value.trim(); if (val) imagesArray.push(val); });
+
+  try {
+    await updateDoc(doc(db, "products", editingId), {
+      name: document.getElementById('editName').value.trim(),
+      price: Number(document.getElementById('editPrice').value),
+      discount: Number(document.getElementById('editDiscount').value),
+      image: document.getElementById('editImage').value.trim(),
+      images: imagesArray.length ? imagesArray : null,
+      description: document.getElementById('editDescription').value.trim()
+    });
+    alert('✅ পণ্য আপডেট হয়েছে!');
+    closeEditModal();
+  } catch (err) { alert('❌ ' + err.message); }
+});
+
+// ===== COPY =====
+window.copyProduct = function(docId) {
+  const p = products.find(x => x.docId === docId);
+  if (!p) return;
+  const copy = {
+    id: Date.now(),
+    name: p.name + ' (কপি)',
+    price: p.price,
+    discount: p.discount || 0,
+    image: p.image || '',
+    images: p.images || null,
+    description: p.description || '',
+    createdAt: serverTimestamp()
+  };
+  addDoc(collection(db, "products"), copy).then(() => alert('✅ কপি তৈরি হয়েছে!')).catch(err => alert('❌ ' + err.message));
+};
+
+// ===== DELETE =====
+window.deleteProduct = function(docId) {
+  if (!confirm('পণ্যটি মুছতে চান?')) return;
+  deleteDoc(doc(db, "products", docId)).then(() => alert('✅ মুছে গেছে!')).catch(err => alert('❌ ' + err.message));
+};
+window.deleteOrder = function(docId) {
+  if (!confirm('অর্ডারটি মুছতে চান?')) return;
+  deleteDoc(doc(db, "orders", docId)).then(() => alert('✅ মুছে গেছে!')).catch(err => alert('❌ ' + err.message));
+};
+
+// ===== LANDING LINK =====
+window.getLandingLink = function(docId) {
+  const link = `https://safebd.vercel.app/landing.html?id=${docId}`;
+  navigator.clipboard?.writeText(link).then(() => alert('✅ লিংক কপি হয়েছে!')).catch(() => prompt('লিংক কপি করুন:', link));
+};
+
+// ===== INIT =====
+setupRealtime();
+document.querySelector('.edit-modal')?.addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+
+
+
+
+  // ==============================
+// Disable Edit / Copy / Delete
+// নিচে <script> এর একদম শেষে বসান
+// ==============================
+
+window.openEditModal = function () {
+    return false;
+};
+
+window.copyProduct = function () {
+    return false;
+};
+
+window.deleteProduct = function () {
+    return false;
+};
+
+window.deleteOrder = function () {
+    return false;
+};
+
+// সব Edit/Delete/Copy বাটন নিষ্ক্রিয়
+document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const fn = btn.getAttribute("onclick") || "";
+
+    if (
+        fn.includes("openEditModal") ||
+        fn.includes("copyProduct") ||
+        fn.includes("deleteProduct") ||
+        fn.includes("deleteOrder")
+    ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return false;
+    }
+}, true);
+</script>
+</body>
+  </html>
